@@ -1,6 +1,8 @@
 # App Store & Google Play Reviews & Intelligence MCP (AI-First)
 
 [![Add to Claude](https://img.shields.io/badge/Add_to-Claude-D97757?logo=claude&logoColor=white)](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=App%20Store%20%26%20Google%20Play%20MCP&connectorUrl=https%3A%2F%2Fmcp.apify.com%2F%3Ftools%3Dbau-mcp%2Fapp-store-google-play-mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gledpalii-app-store-google-play-mcp-850036ad/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gledpalii-app-store-google-play-mcp-850036ad)
+
 
 **Unified Apple App Store + Google Play reviews & app intelligence MCP server built for AI agents.** Pass a single app name or URL (no numeric Apple IDs, no proxy setup, no cookies) to get clean, token-efficient JSON with iOS + Android ratings, reviews, 1–3 star pain-point clusters, competitor comparisons, and version regression alerts in 2–4 seconds.
 
