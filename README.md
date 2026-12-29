@@ -123,4 +123,8 @@ asyncio.run(main())
 - **Apify Store Listing:** [apify.com/bau-mcp/app-store-google-play-mcp](https://apify.com/bau-mcp/app-store-google-play-mcp)
 - **GitHub Docs & Examples:** [github.com/GledPalii/app-store-google-play-mcp](https://github.com/GledPalii/app-store-google-play-mcp)
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/gledpalii-app-store-google-play-mcp-7cmsav?v=6b33836073f92d8024900d084503e67a31bbe755dd03a4348a29e4e7)](https://m8ven.ai/mcp/gledpalii-app-store-google-play-mcp-7cmsav?s=readme)
+
+
+
 *Keywords: Apple App Store MCP, Google Play MCP, App Store reviews API, Google Play reviews scraper alternative, iOS vs Android comparison, app rating analytics, 1-star pain points, version regression detection, mobile competitor intelligence, ASO MCP server, AI agent app intelligence.*
