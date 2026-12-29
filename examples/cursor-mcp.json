@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "app-store-google-play": {
+      "url": "https://bau-mcp--app-store-google-play-mcp.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${APIFY_API_TOKEN}"
+      }
+    }
+  }
+}
