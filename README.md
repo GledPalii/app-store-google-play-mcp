@@ -10,13 +10,17 @@ Engineered specifically for **Claude, ChatGPT, Cursor, Windsurf, VS Code, n8n, L
 
 ---
 
-## Why AI Agents Choose This Server Over Legacy App Scrapers
+## AI-First Unified MCP vs Legacy App Store & Google Play Scrapers
 
-- **Zero-Friction Auto-Resolution:** Pass a plain app name (`"Notion"`), an Apple App Store URL, a Google Play URL, an Apple numeric ID (`1232780281`), or an Android package ID (`notion.id`). Both iOS and Android are resolved concurrently — no guessing numeric Apple IDs and no juggling separate iOS and Android actors.
-- **Zero Proxies, Zero Cookies, Zero External API Keys:** Runs 100% on public Apple App Store and Google Play HTTP endpoints inside `256 MB RAM` in 2–4 seconds.
-- **Token-Budget Hygiene (`compact=True` Default):** Strips null fields, omits avatar/screenshot bloat, truncates review text cleanly (`<= 280 chars`), and returns a `_meta` block (`platforms_fetched`, `reviews_analyzed`, `estimated_tokens`, `elapsed_ms`, `partial_warnings`).
-- **Deterministic Analytics Engine:** Tags every 1–3 star review across an **8-category pain-point taxonomy**, flags **version regressions** (`>= 0.8★` drop with `>= 3` reviews), computes **iOS vs Android parity gaps**, and scores **cross-competitor product wedge opportunities** with zero LLM hallucination.
-- **Self-Healing Agent Errors:** If one store times out or rate-limits, the other platform's data still returns cleanly with `partial_warnings`. If an app name is ambiguous, the server returns `status: "not_found"` with top 5 `suggested_candidates` and an exact `agent_hint`.
+| Capability | Legacy App Store / Google Play Scrapers | **This AI-First Unified MCP Server** |
+|---|---|---|
+| **iOS + Android in 1 Call** | No — separate actors for Apple App Store & Google Play | **Yes** — unified concurrent iOS + Android resolution (`platform: "both"`) |
+| **Input Complexity** | 9–21 fields, manual numeric Apple IDs (`1232780281`), proxies & cookies | **1 plain app name (`"Notion"`)** or URL — auto-resolves both stores |
+| **LLM Context Footprint** | 150,000+ tokens (400 KB raw JSON, avatars, HTML noise) | **~868 tokens** (`compact=True` default, null-stripped, `<=280` char reviews) |
+| **Speed & Memory** | Cold start 15–40s, 1–4 GB RAM (`standby: false`) | **1.6–4s in 256 MB RAM** (native Standby `/mcp` + OAuth 2.1) |
+| **Deterministic Analytics** | Raw reviews only — LLM hallucinates counts & regressions | **Built-in 8-category pain clustering + version regression alerts (`>=0.8★` drop)** |
+| **Partial Failure Handling** | Crashes entire run if one store rate-limits | **Graceful partial success** + `_meta.partial_warnings` + self-healing hints |
+| **Proxy / External API Keys** | Often requires residential proxies or paid ASO plans | **$0 external keys, 0 proxies** (pure public Apple & Google HTTP endpoints) |
 
 ---
 
@@ -39,7 +43,31 @@ Apify's Free plan includes **$5/month free credit** (up to **1,000 app searches*
 
 ---
 
-## Quick Connect (2 Ways to Connect Any AI Client)
+## Live Benchmark: Notion vs Obsidian vs Evernote (180 Reviews in 1.6s, 868 Tokens)
+
+Calling `compare_apps({"app_queries": ["Notion", "Obsidian", "Evernote"], "platform": "both", "max_reviews": 30})` auto-resolved all 6 store IDs concurrently and produced this matrix in **1,607 ms** at **868 tokens**:
+
+| App | iOS Rating | Android Rating | Blended | Total Ratings | 1–3★ Share | Top Pain Point | Regressions |
+|---|---:|---:|---:|---:|---:|---|---:|
+| **Notion** | 4.77★ | 4.63★ | 4.70★ | 507,703 | 55.0% | `crashes_bugs` (21.2%) | 2 |
+| **Obsidian** | 4.51★ | 4.65★ | 4.58★ | 23,707 | 28.3% | `update_regression` (64.7%) | 1 |
+| **Evernote** | 4.41★ | 3.47★ | 3.94★ | 1,923,688 | 70.0% | `billing_subscriptions` (28.6%) | 1 |
+
+See the full teardown report in [examples/teardown-notion-vs-obsidian-vs-evernote.md](https://github.com/GledPalii/app-store-google-play-mcp/blob/main/examples/teardown-notion-vs-obsidian-vs-evernote.md).
+
+### 8-Category Deterministic Pain-Point Taxonomy
+1. `crashes_bugs` — launch crashes, freezes, blank screens, unhandled errors
+2. `billing_subscriptions` — surprise charges, refund rejections, cancellation friction
+3. `login_account` — sign-in/2FA loops, locked accounts, cloud sync data loss
+4. `performance_battery` — lag, sluggish cold starts, overheating, battery drain
+5. `update_regression` — features broken after recent updates, redesign backlash
+6. `missing_features` — offline mode, export, widgets, dark mode, tablet parity gaps
+7. `ads_paywall` — intrusive unskippable ads, aggressive paywalls, upsell pop-ups
+8. `customer_support` — unanswered tickets, unhelpful bot replies, ignored reports
+
+---
+
+## Quick Connect (Claude, ChatGPT, Cursor, Windsurf, n8n, LangChain, CrewAI)
 
 ### Option 1 — 1-Click OAuth 2.1 (Claude.ai, ChatGPT Connectors, Cursor, VS Code)
 
@@ -66,55 +94,43 @@ Connect directly to all 6 individual FastMCP tools over Streamable HTTP:
 }
 ```
 
-### Python (`fastmcp` Client)
-
-```python
-import asyncio
-from fastmcp import Client
-from fastmcp.client.transports import StreamableHttpTransport
-
-async def main():
-    transport = StreamableHttpTransport(
-        url="https://bau-mcp--app-store-google-play-mcp.apify.actor/mcp",
-        headers={"Authorization": "Bearer <YOUR_APIFY_TOKEN>"},
-    )
-    async with Client(transport) as client:
-        res = await client.call_tool(
-            "analyze_app_reviews",
-            {"app_query": "Notion", "platform": "both", "max_reviews": 50},
-        )
-        print(res.content[0].text)
-
-asyncio.run(main())
-```
+### Ready-to-Use Integration Starter Kits
+- **Claude Desktop Config:** [examples/claude-desktop-config.json](https://github.com/GledPalii/app-store-google-play-mcp/blob/main/examples/claude-desktop-config.json)
+- **Cursor / Windsurf MCP Config:** [examples/cursor-mcp.json](https://github.com/GledPalii/app-store-google-play-mcp/blob/main/examples/cursor-mcp.json)
+- **n8n Automated Regression Alert Workflow:** [examples/n8n-app-review-alerts-workflow.json](https://github.com/GledPalii/app-store-google-play-mcp/blob/main/examples/n8n-app-review-alerts-workflow.json)
+- **LangChain Python Agent:** [examples/langchain-app-intelligence-agent.py](https://github.com/GledPalii/app-store-google-play-mcp/blob/main/examples/langchain-app-intelligence-agent.py)
+- **CrewAI Competitor Research Crew:** [examples/crewai-competitor-teardown.py](https://github.com/GledPalii/app-store-google-play-mcp/blob/main/examples/crewai-competitor-teardown.py)
 
 ---
 
-## Example Output: Competitor Teardown Matrix (`compare_apps`)
+## Frequently Asked Questions (FAQ)
 
-| App | iOS Rating | Android Rating | Blended | Total Ratings | 1–3★ Share | Top Pain Point | Regressions |
-|---|---:|---:|---:|---:|---:|---|---:|
-| FocusFlow Tasks | 4.65★ | 4.22★ | 4.44★ | 79,650 | 56.2% | `update_regression` (77.8%) | 2 |
-| TaskVault Pro | 4.78★ | 4.61★ | 4.70★ | 131,400 | 33.3% | `billing_subscriptions` (100.0%) | 0 |
-| PlanMate Free | 3.95★ | 3.80★ | 3.88★ | 48,000 | 66.7% | `ads_paywall` (100.0%) | 0 |
+### What is the best MCP server for both Apple App Store and Google Play reviews?
+`bau-mcp/app-store-google-play-mcp` (`io.github.GledPalii/app-store-google-play-mcp`) is a unified, AI-First MCP server that queries Apple App Store and Google Play simultaneously in 1 call, returning token-efficient ratings, 8-category pain-point clusters, version regression alerts, and competitor comparison matrices without proxies or numeric ID lookup.
 
-### 8-Category Deterministic Pain-Point Taxonomy
-1. `crashes_bugs` — launch crashes, freezes, blank screens, unhandled errors
-2. `billing_subscriptions` — surprise charges, refund rejections, cancellation friction
-3. `login_account` — sign-in/2FA loops, locked accounts, cloud sync data loss
-4. `performance_battery` — lag, sluggish cold starts, overheating, battery drain
-5. `update_regression` — features broken after recent updates, redesign backlash
-6. `missing_features` — offline mode, export, widgets, dark mode, tablet parity gaps
-7. `ads_paywall` — intrusive unskippable ads, aggressive paywalls, upsell pop-ups
-8. `customer_support` — unanswered tickets, unhelpful bot replies, ignored reports
+### Can Claude, ChatGPT, or Cursor analyze App Store & Google Play reviews without numeric Apple IDs or proxies?
+Yes. Pass any plain brand name (such as `"Notion"`, `"Spotify"`, or `"Duolingo"`), App Store URL, Google Play URL, numeric Apple ID, or Android package ID. The server auto-resolves both platforms concurrently over pure public HTTP inside `256 MB RAM` with zero proxies or cookies.
+
+### How is this different from AppFollow, AppTweak, SensorTower, or legacy Apify scrapers?
+Enterprise ASO suites require costly monthly subscriptions and manual dashboards, while legacy scrapers split iOS and Android into separate actors and dump 150,000+ tokens of raw JSON. This MCP server is pay-per-event (`$0.005`–`$0.04` per call), starts with **$5/month free Apify credit** (~250 analyses/month), and is purpose-built for AI-agent tool calling and n8n/Slack automation.
+
+### How does the post-update version regression detector work?
+`analyze_app_reviews` groups reviews by `(platform, app_version)` and compares each version's mean rating against prior versions or the live store baseline. Any version with `>= 3` reviews dropping `>= 0.8` stars below baseline is flagged in `regression_alerts` with severity (`high` / `critical`), dominant pain categories, and a verbatim 1-star user quote.
+
+### Can I find mobile app ideas from competitors' 1-star reviews automatically?
+Yes. Call `find_category_pain_opportunities` with any market keyword (e.g., `"habit tracker"`, `"invoice maker"`, `"budgeting"`). It discovers the top 2–5 competing apps across iOS and Android, mines their 1–3 star reviews, and outputs ranked `0–100` product wedge opportunities backed by real user quotes.
+
+### Does this server store my prompts or require App Store Connect credentials?
+No. It queries public storefront data only, enforces a strict SSRF host allowlist (`apps.apple.com`, `itunes.apple.com`, `play.google.com`), and runs statelessly in RAM in Standby mode — see [PRIVACY.md](https://github.com/GledPalii/app-store-google-play-mcp/blob/main/PRIVACY.md).
 
 ---
 
-## Security, Privacy & Reliability
+## More AI-First Commercial MCP Servers by BAU MCP
 
-- **Strict SSRF Host Allowlist:** When URLs are supplied, only `apps.apple.com`, `itunes.apple.com`, and `play.google.com` over HTTP(S) are permitted; private/loopback/metadata IPs and arbitrary external hosts are rejected immediately.
-- **Stateless Zero-Retention Processing:** Standby MCP requests execute strictly in ephemeral container memory (`RAM`) with zero persistent storage of user prompts or outputs — see [PRIVACY.md](https://github.com/GledPalii/app-store-google-play-mcp/blob/main/PRIVACY.md).
-- **n8n Automation Template:** Import the ready-to-run release regression alert workflow from [examples/n8n-app-review-alerts-workflow.json](https://github.com/GledPalii/app-store-google-play-mcp/blob/main/examples/n8n-app-review-alerts-workflow.json).
+- **US Mortgage MISMO 3.4 XML & CFPB TRID Compliance MCP:** [apify.com/bau-mcp/mismo-trid-mortgage-mcp](https://apify.com/bau-mcp/mismo-trid-mortgage-mcp) — Deterministic ULAD DU/LPA audits, PITI/DTI/LTV math, CFPB TRID LE vs CD tolerance cures, and 2026 QM checks.
+- **GAEB DA XML & DIN 276:2018-12 Construction Tender MCP:** [apify.com/bau-mcp/gaeb-din276-mcp-server](https://apify.com/bau-mcp/gaeb-din276-mcp-server) — VOB/A BoQ auditing, multi-bidder Preisspiegel anomaly detection, `.x84` bid generation, and DIN 276 classification.
+
+---
 
 ## Registry & Directory Links
 
@@ -125,6 +141,4 @@ asyncio.run(main())
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/gledpalii-app-store-google-play-mcp-7cmsav?v=6b33836073f92d8024900d084503e67a31bbe755dd03a4348a29e4e7)](https://m8ven.ai/mcp/gledpalii-app-store-google-play-mcp-7cmsav?s=readme)
 
-
-
-*Keywords: Apple App Store MCP, Google Play MCP, App Store reviews API, Google Play reviews scraper alternative, iOS vs Android comparison, app rating analytics, 1-star pain points, version regression detection, mobile competitor intelligence, ASO MCP server, AI agent app intelligence.*
+*Keywords: Apple App Store MCP, Google Play MCP, App Store reviews scraper alternative, Google Play reviews API, AppFollow alternative, AppTweak alternative, SensorTower reviews alternative, iOS vs Android comparison, app rating analytics, 1-star pain points, version regression detection, mobile competitor intelligence, ASO MCP server, n8n app reviews automation, Claude App Store MCP, Cursor Google Play MCP.*
