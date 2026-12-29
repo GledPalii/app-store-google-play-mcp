@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "app-store-google-play": {
+      "url": "https://mcp.apify.com/?tools=bau-mcp/app-store-google-play-mcp"
+    }
+  }
+}
